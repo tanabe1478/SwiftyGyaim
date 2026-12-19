@@ -83,6 +83,27 @@ final class IncompleteStemClassTests: XCTestCase {
         }
     }
 
+    /// Logs of 2026-11-13..12-19: on a one-kana input the user committed the kana
+    /// itself 5,516 times out of 5,584 and its +い neighbour never, yet は sat last
+    /// of the reranked candidates on 136 commits (はい), な on 9 (ない), よ on 5
+    /// (よい). The dictionary has no finished row for な / よ, only stems.
+    func testSingleKanaIsNeverAnUnfinishedStem() {
+        WordSearch.resetStudyDict()
+        ContextDict.shared.configure(file: tempDir.appendingPathComponent("context.txt").path)
+        let search = wordSearch(Self.bundled)
+        for (reading, kana, longer) in [("ha", "は", "はい"), ("na", "な", "ない"), ("yo", "よ", "よい")] {
+            for _ in 0..<5 { search.study(word: longer, reading: reading + "i") }
+            for _ in 0..<5 { search.study(word: kana, reading: reading) }
+            let results = search.search(query: reading, searchMode: 0)
+            XCTAssertTrue(results.prefix(24).contains { $0.word == longer }, "\(reading): \(longer) is not a candidate")
+            XCTAssertTrue(AIReranker.isIncompleteStemCompletion(stem: kana, completed: longer))
+            let ranked = GyaimController.buildPrefixCandidates(
+                searchResults: results, inputPat: reading, clipboardCandidate: nil, selectedCandidate: nil,
+                hiragana: kana, context: nil, allowModelReview: false)
+            XCTAssertEqual(ranked.dropFirst().first?.word, kana, "\(reading): \(ranked.prefix(6).map(\.word))")
+        }
+    }
+
     private func wordSearch(_ files: [String]) -> WordSearch {
         WordSearch(connectionDictFiles: files, localDictFile: tempDir.appendingPathComponent("local.txt").path,
                    studyDictFile: tempDir.appendingPathComponent("study.txt").path)

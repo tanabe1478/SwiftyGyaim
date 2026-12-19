@@ -100,7 +100,7 @@ Bidirectional romaji-kana conversion with 350+ rules in `rklist`. Includes full-
 ### テスト実行
 
 ```bash
-# ユニットテスト（388テスト。うち TypingSimulationTests は GYAIM_TYPING_SIM=1、ContextCasesEvaluationTests は GYAIM_CONTEXT_EVAL=1、採点時間のベンチマークは GYAIM_LLAMA_BENCH=1 のときだけ実行）+ SwiftLint（baseline 差分のみ fail）+ Python ツールのテスト
+# ユニットテスト（390テスト。うち TypingSimulationTests は GYAIM_TYPING_SIM=1、ContextCasesEvaluationTests は GYAIM_CONTEXT_EVAL=1、採点時間のベンチマークは GYAIM_LLAMA_BENCH=1 のときだけ実行）+ SwiftLint（baseline 差分のみ fail）+ Python ツールのテスト
 ./Scripts/run-unit-tests.sh
 
 # E2Eテスト（アクセシビリティ権限必要、Gyaimインストール済みの状態で実行）
@@ -114,7 +114,7 @@ xcodebuild -project Gyaim.xcodeproj -scheme GyaimE2ETests -derivedDataPath .buil
 | HandleEventTests | Tests/GyaimTests/ | 46 | `routeEvent` 静的メソッドによるキー入力分岐の全網羅 |
 | InputModeTests | Tests/GyaimTests/ | 1 | TISモードID→InputModeマッピング（非表示英数モード、ADR-023） |
 | ModelSelectionTests | Tests/GyaimTests/ | 3 | customModelPathによるGGUF選択・ラベル導出・フォールバック |
-| SecureInputDiagnosticsTests | Tests/GyaimTests/ | 2 | Secure Input残留診断（メッセージ組立・再ログ判定） |
+| SecureInputDiagnosticsTests | Tests/GyaimTests/ | 3 | Secure Input残留診断（メッセージ組立・再ログ判定・検出後も変換できている所有者は1回記録して黙る BUG-051） |
 | GoogleTransliterateTests | Tests/GyaimTests/ | 12 | フィルタ・候補ビルド・セグメント結合・トリガー設定 |
 | ExternalCandidateTests / ExternalCandidatePlacementTests | Tests/GyaimTests/ | 25 | `isValidExternalCandidate` + `buildPrefixCandidates`（外部候補は辞書の先頭候補の後ろ、登録は短い一行だけ。ADR-036） |
 | PreferencesWindowTests / PreferencesWindowBehaviorTests | Tests/GyaimTests/ | 30 | 設定画面UIテスト（初期状態・クリック即保存・表示モード/淘汰方式・単独キーの検証と保存・ショートカットの即保存・全項目リセット・画面に収まる高さ・ヒントの折り返し・Cmd+W/Cmd+V）。探索は `PreferencesWindowProbe` |
@@ -136,7 +136,7 @@ xcodebuild -project Gyaim.xcodeproj -scheme GyaimE2ETests -derivedDataPath .buil
 | CompoundCompletionTests | Tests/GyaimTests/ | 4 | 直前の確定語と辞書の 1 エントリを成す候補の抽出（深さ 1 のみ・前後とも漢字・ローマ字/かな読み・同梱辞書での 全体像/回避策/徒歩圏 と 分析できますか の除外）、左文脈診断の末尾一致長（ADR-040） |
 | StaleCaretRectDetectorTests | Tests/GyaimTests/ | 5 | Google Docs の固定矩形の検出（遠くの別位置から同じ矩形に戻る・近い/同じ高さは除外・60 秒で失効・bundle ごとの共有・resolveLineRect の repeatedStale。ADR-038） |
 | StudyCorrectionTrackerTests | Tests/GyaimTests/ | 5 | 打ち直し判定（同じ読み・別の語・窓・bundle・かな等価・未学習の除外・設定のクランプ・payload の correctedWord。ADR-037） |
-| IncompleteStemClassTests | Tests/GyaimTests/ | 4 | 未完成語幹の判定が辞書の語幹クラスを見ること（名詞 気持ち / なら / しま は対象外、くださ / 向か / つまらな は減点のまま）、実ログ数値での `kimoti` の並び順、取り込み辞書では文字規則のまま、語幹クラスに語頭の行が後続しないこと（BUG-049） |
+| IncompleteStemClassTests | Tests/GyaimTests/ | 5 | 未完成語幹の判定が辞書の語幹クラスを見ること（名詞 気持ち / なら / しま は対象外、くださ / 向か / つまらな は減点のまま）、実ログ数値での `kimoti` の並び順、取り込み辞書では文字規則のまま、語幹クラスに語頭の行が後続しないこと（BUG-049）、一文字のかな は / な / よ は はい / ない / よい があっても先頭のまま（BUG-050） |
 | AIRerankerTests / ZenzRuntimeTests / AIRerankBackendTests / IncompleteStemPastTenseTests | Tests/GyaimTests/ | 42 | ヒューリスティックrerankの順序・同音異義語レビューの選別・backend選択・過去形を未完成語幹とみなさない（BUG-043） |
 | HomophoneFrequencyGuardTests | Tests/GyaimTests/ | 4 | 同音異義語上書きの頻度ガード（BUG-036、実ログ数値で固定） |
 | FastContextReviewSchedulingTests | Tests/GyaimTests/ | 8 | 背景モデルレビューの予約判定・スロットル/合流待ちのクランプ・同期パスがモデルを呼ばないこと・ticket の待機/一回適用（ADR-029） |

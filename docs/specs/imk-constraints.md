@@ -1,7 +1,7 @@
 # Spec: InputMethodKit制約集
 
 > Trigger: GyaimController.swift, AppDelegate.swift, main.swift, CandidateWindow.swift
-> Last updated: 2026-10-10 (コントローラ再生成の頻度と共有ストア — ADR-035)
+> Last updated: 2026-12-19 (Secure Input が報告されていても変換できる場合がある — BUG-051)
 
 ## 概要
 
@@ -64,3 +64,4 @@ Secure Event Input（パスワード保護）が有効な間、macOSはASCII対�
 - 他プロセスが所有するSecure Inputは `DisableSecureEventInput()` で解除できない（自プロセスのカウンタにのみ作用）
 - 残留診断: `ioreg -l -w 0 | grep -o 'kCGSSessionSecureInputPID"=[0-9]*'`、復旧は所有アプリの完全終了→ダメなら `Ctrl+Cmd+Q` 画面ロック・解除
 - **重要**: 英数モードがあってもSecure Input中はキーイベント自体がIMEをバイパスするため、日本語変換不能は防げない（loginwindow残留の実機で確認）。IMEにできるのは検出とログのみ。`SecureInputDiagnostics.checkAndLog()`（activateServerで呼出）が所有PID・プロセス名を `notice` で常時ログする。他IME（Mozc/macSKK）はSecure Input対応コードを持たず黙って入力不能になる
+- `IsSecureEventInputEnabled()` が true でも変換できる場合がある。2026-12-01〜15 は loginwindow 所有の状態が続いたまま通常どおり確定できていた（通知の合間に数十件ずつ確定）。検出だけでは「変換不能」と言えないので、通知の文面は断定せず、検出後に確定が通ったら「変換は動いている」を1回記録して黙る（BUG-051）

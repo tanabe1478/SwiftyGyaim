@@ -410,7 +410,8 @@ def incomplete_stem_penalty(candidate: dict[str, Any], request: dict[str, Any]) 
 
 
 def is_potential_incomplete_stem(text: str) -> bool:
-    return bool(text) and not all(is_kanji(ch) for ch in text) and any("\u3041" <= ch <= "\u3096" for ch in text)
+    # A lone kana is what the user typed, never a stem (は / はい, な / ない).
+    return len(text) > 1 and not all(is_kanji(ch) for ch in text) and any("\u3041" <= ch <= "\u3096" for ch in text)
 
 
 def is_incomplete_stem_completion(stem: str, completed: str) -> bool:

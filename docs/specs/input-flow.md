@@ -1,7 +1,7 @@
 # Spec: キー入力フロー
 
 > Trigger: GyaimController.swift, GyaimController+FastContextRerank.swift
-> Last updated: 2026-11-07 (空のかな確定でマーク済みテキストを消す — BUG-048)
+> Last updated: 2026-12-19 (Secure Input 検出中も変換できていれば通知を繰り返さない — BUG-051)
 
 ## 概要
 
@@ -86,7 +86,7 @@ deactivateServer(_:) → hideWindow, inputPatが空でなければfix(skipStudy:
 
 **左文脈診断（Left context probe）**: 変換の最初の打鍵（`startComposition`）で、`leftContextProbeEnabled`（既定 true）のとき `client.selectedRange()` とカーソル前 20 文字の `attributedSubstring(from:)` を試し、`Left context probe: bundle=… selectedRange=loc/len got=N commonSuffix=M ours=K` を info で 1 行残す。got は取れた文字数（取れなければ -1、selectedRange が NSNotFound なら `selectedRange=notFound`）、commonSuffix は取れた文字列と自前の文脈 `recentCommittedText` の末尾一致長。本文は記録しない。確定語の連結の代わりにクライアントの本文を文脈に使えるアプリがどれだけあるかを測るための診断で、集計が済んだら外す。
 
-`SecureInputDiagnostics.checkAndLog()` はSecure Event Inputが有効なとき、所有PID・プロセス名（終了済みなら stale と明記）・復旧手順を `notice` レベルで記録する。`notice` は `loggingEnabled` に関係なく常時 `gyaim.log` へ書かれる（再発が稀で予期できないため）。同一所有者は10分間隔でしか再出力しない。
+`SecureInputDiagnostics.checkAndLog()` はSecure Event Inputが有効なとき、所有PID・プロセス名（終了済みなら stale と明記）・復旧手順を `notice` レベルで記録する。`notice` は `loggingEnabled` に関係なく常時 `gyaim.log` へ書かれる（再発が稀で予期できないため）。同一所有者は10分間隔でしか再出力しない。検出後に確定が1回でも通れば（`recordCommittedText` が `noteConversion()` を呼ぶ）、その所有者はIMEを止めていないので、「変換は動いている」を1回だけ記録し、所有者が変わるか解除されるまで何も出さない（BUG-051）。
 
 **重要**: deactivationで未確定入力がある場合はsenderをfix()に渡すこと。渡さないとクライアント取得に失敗しテキストが破棄される（Issue #13で修正済み）。一方、`inputPat` が空（`converting == false`）なら `fix()` を呼ばず状態だけリセットする。アプリ・入力欄間のフォーカス移動で `insertText("")` を繰り返さないため（BUG-032）。
 
