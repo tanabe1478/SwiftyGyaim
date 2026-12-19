@@ -1064,6 +1064,7 @@ class GyaimController: IMKInputController {
 
     private func recordCommittedText(_ text: String, reading: String, client: IMKTextInput?) {
         guard !text.isEmpty else { return }
+        SecureInputDiagnostics.noteConversion()
         recentCommittedText += text
         if recentCommittedText.count > maxAIContextCharacters {
             recentCommittedText = String(recentCommittedText.suffix(maxAIContextCharacters))

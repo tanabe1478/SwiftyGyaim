@@ -298,8 +298,10 @@ enum AIReranker {
         }
     }
 
+    /// A lone kana is what the user typed, never a stem: on one-kana inputs the
+    /// logs show the kana itself committed 5,516 times and its +い form never.
     static func isPotentialIncompleteStem(_ text: String) -> Bool {
-        guard !text.isEmpty, !text.allSatisfy(isKanji) else { return false }
+        guard text.count > 1, !text.allSatisfy(isKanji) else { return false }
         return text.unicodeScalars.contains { 0x3041...0x3096 ~= $0.value }
     }
 

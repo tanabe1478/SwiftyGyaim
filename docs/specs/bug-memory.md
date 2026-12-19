@@ -1,7 +1,7 @@
 # Spec: バグメモリ
 
 > Trigger: 全ファイル（デバッグ時に参照）
-> Last updated: 2026-11-12 (BUG-049: 名詞「気持ち」が「気持ちい」の存在で未完成語幹として沈む)
+> Last updated: 2026-12-19 (BUG-050 / BUG-051: ログから見つけた 2 件)
 
 ## 概要
 
@@ -81,3 +81,5 @@
 | BUG-047 | 設定画面で表示スタイルを切り替えると、別コントローラの候補ウィンドウが空の吹き出し / 空の箱になる | 2026-11-06 | [BUG-047-display-mode-switch-blanks-other-windows.md](bugs/BUG-047-display-mode-switch-blanks-other-windows.md) |
 | BUG-048 | 子音だけ（`kljf`）の状態でかな確定すると、下線付きの文字が残って Backspace で消せない | 2026-11-07 | [BUG-048-empty-kana-commit-leaves-marked-text.md](bugs/BUG-048-empty-kana-commit-leaves-marked-text.md) |
 | BUG-049 | `kimoti` で名詞「気持ち」が「気持ちい」の書きかけと判定され、「気持」より下に出る | 2026-11-12 | [BUG-049-noun-sunk-as-incomplete-stem.md](bugs/BUG-049-noun-sunk-as-incomplete-stem.md) |
+| BUG-050 | `ha` / `na` / `yo` で一文字のかな「は」「な」「よ」が「はい」「ない」「よい」の書きかけと判定され、候補の最後尾に落ちる | 2026-12-19 | [BUG-050-single-kana-sunk-as-incomplete-stem.md](bugs/BUG-050-single-kana-sunk-as-incomplete-stem.md) |
+| BUG-051 | Secure Event Input が報告されたまま変換できている間、「変換不能」の通知が 10 分おきに出続ける | 2026-12-19 | [BUG-051-secure-input-notice-while-converting.md](bugs/BUG-051-secure-input-notice-while-converting.md) |
